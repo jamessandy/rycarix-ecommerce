@@ -4,8 +4,7 @@ export const CANONICAL_CATEGORIES = [
   { slug: 'perfume', label: 'Perfume & Fragrance', aliases: ['perfume', 'perfumes', 'fragrance', 'fragrances', 'scent', 'parfum'] },
   { slug: 'hair', label: 'Hair Care', aliases: ['hair', 'hairs', 'wigs', 'extensions', 'bundles', 'luxury-hair', 'hair-extensions', 'haircare'] },
   { slug: 'skincare', label: 'Skincare', aliases: ['skincare', 'skin-care', 'skin', 'botanical-skincare', 'serum', 'balm'] },
-  { slug: 'body-bath', label: 'Body & Bath', aliases: ['body-bath', 'body', 'bath', 'wash', 'polish', 'body-wash', 'body-polish'] },
-  { slug: 'home-living', label: 'Home & Candles', aliases: ['home-living', 'candles', 'candle', 'home', 'living', 'room-mist', 'home-candles'] },
+  { slug: 'home-body', label: 'Home & Body', aliases: ['home-body', 'home-living', 'candles', 'candle', 'home', 'living', 'room-mist', 'home-candles', 'body-bath', 'body', 'bath', 'wash', 'polish', 'body-wash', 'body-polish', 'home and body', 'home & body', 'home-and-body'] },
   { slug: 'accessories', label: 'Accessories', aliases: ['accessories', 'fine-goods', 'accessory', 'case'] },
   { slug: 'cosmetics', label: 'Cosmetics & Beauty', aliases: ['cosmetics', 'cosmetic', 'beauty', 'makeup', 'lip-gloss', 'lips'] },
 ] as const;

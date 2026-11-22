@@ -248,7 +248,7 @@ export function buildOrderConfirmationEmailHtml(data: OrderConfirmationEmailData
           <tr>
             <td style="background-color: #F2ECE3; padding: 24px 32px; border-top: 1px solid #E5DFD3; text-align: center; font-size: 11px; color: #736E65; line-height: 1.6;">
               <div>RYCARIX • 83 Fulwell Road, Sunderland, United Kingdom</div>
-              <div style="margin-top: 6px;">Questions? Inquire with our private concierge at <a href="mailto:concierge@rycarix.com" style="color: #3D1220; text-decoration: underline;">concierge@rycarix.com</a></div>
+              <div style="margin-top: 6px;">Questions? Inquire with our concierge at <a href="mailto:info@rycarix.com" style="color: #3D1220; text-decoration: underline;">info@rycarix.com</a></div>
               <div style="margin-top: 10px; color: #9E988E; font-size: 10px;">© ${new Date().getFullYear()} RYCARIX. All rights reserved.</div>
             </td>
           </tr>
@@ -388,7 +388,7 @@ export function buildDispatchNotificationEmailHtml(data: DispatchNotificationEma
           <tr>
             <td style="background-color: #F2ECE3; padding: 24px 32px; border-top: 1px solid #E5DFD3; text-align: center; font-size: 11px; color: #736E65; line-height: 1.6;">
               <div>RYCARIX • 83 Fulwell Road, Sunderland, United Kingdom</div>
-              <div style="margin-top: 6px;">Questions about your parcel? Reach out at <a href="mailto:concierge@rycarix.com" style="color: #3D1220; text-decoration: underline;">concierge@rycarix.com</a></div>
+              <div style="margin-top: 6px;">Questions about your parcel? Reach out at <a href="mailto:info@rycarix.com" style="color: #3D1220; text-decoration: underline;">info@rycarix.com</a></div>
               <div style="margin-top: 10px; color: #9E988E; font-size: 10px;">© ${new Date().getFullYear()} RYCARIX. All rights reserved.</div>
             </td>
           </tr>

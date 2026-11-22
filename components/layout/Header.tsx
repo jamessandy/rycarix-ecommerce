@@ -107,7 +107,7 @@ export default function Header() {
     { name: 'SALE 🤩', href: '/products?sale=true', isSale: true },
     { name: 'Fragrance', href: '/category/fragrance', hasChevron: true },
     { name: 'Hair', href: '/category/hair', hasChevron: true },
-    { name: 'Home & Body', href: '/category/candles', hasChevron: true },
+    { name: 'Home & Body', href: '/category/home-body', hasChevron: true },
     { name: 'Discover', href: '/products', hasChevron: true },
     { name: 'Skincare', href: '/category/skincare', hasChevron: false },
     { name: 'Accessories', href: '/category/accessories', hasChevron: false },
@@ -354,7 +354,7 @@ export default function Header() {
                 <input
                   ref={searchInputRef}
                   type="text"
-                  placeholder="Search parfum, hair, skincare, candles, notes..."
+                  placeholder="Search parfum, hair, skincare, body, notes..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-11 pr-24 py-3 bg-ry-pearl border border-ry-ash/80 rounded-md text-sm text-ry-onyx placeholder-ry-stone focus:outline-none focus:border-ry-onyx transition-colors font-sans"

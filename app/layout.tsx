@@ -27,7 +27,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'Rycarix | Luxury Botanical Hair, Parfum & Skincare',
   description:
-    'Shop artisanal botanical hair, luxury fragrances, clean skincare, and scented candles. Tracked delivery via Evri & Royal Mail.',
+    'Shop artisanal botanical hair, luxury fragrances, clean skincare, and artisanal home & body care. Tracked delivery via Evri & Royal Mail.',
   keywords: [
     'Rycarix',
     'Luxury Hair',
@@ -36,13 +36,13 @@ export const metadata: Metadata = {
     'Parfum',
     'Fragrance',
     'Botanical Skincare',
-    'Scented Candles',
+    'Home & Body',
     'Klarna Pay in 3',
     'Clearpay Pay in 4',
   ],
   openGraph: {
     title: 'Rycarix | Luxury Botanical Hair, Parfum & Skincare',
-    description: 'Shop artisanal botanical hair, luxury fragrances, clean skincare, and scented candles.',
+    description: 'Shop artisanal botanical hair, luxury fragrances, clean skincare, and artisanal home & body care.',
     url: 'https://www.rycarix.com',
     siteName: 'Rycarix',
     locale: 'en_US',

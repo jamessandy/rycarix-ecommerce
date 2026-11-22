@@ -206,8 +206,8 @@ function LoginFormContent() {
             </div>
             <p className="text-[11px] text-ry-stone leading-relaxed">
               Protected with SSL encryption. For order inquiries, contact{' '}
-              <a href="mailto:concierge@rycarix.com" className="text-ry-white underline hover:text-amber-200 transition-colors">
-                concierge@rycarix.com
+              <a href="mailto:info@rycarix.com" className="text-ry-white underline hover:text-amber-200 transition-colors">
+                info@rycarix.com
               </a>.
             </p>
           </div>

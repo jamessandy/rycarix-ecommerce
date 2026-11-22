@@ -113,13 +113,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/category/body-bath" className="hover:text-ry-white transition-colors">
-                  Body &amp; Bath
-                </Link>
-              </li>
-              <li>
-                <Link href="/category/candles" className="hover:text-ry-white transition-colors">
-                  Home &amp; Candles
+                <Link href="/category/home-body" className="hover:text-ry-white transition-colors">
+                  Home &amp; Body
                 </Link>
               </li>
               <li>

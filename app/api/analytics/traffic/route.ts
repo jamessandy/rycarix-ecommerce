@@ -57,10 +57,9 @@ export async function GET() {
   const hairViews = recentEvents.filter((e) => e.category === 'Hair' || e.path.toLowerCase().includes('hair') || e.path.toLowerCase().includes('nectar') || e.path.toLowerCase().includes('mask') || e.path.toLowerCase().includes('bob')).length;
   const fragranceViews = recentEvents.filter((e) => e.category === 'Parfum' || e.category === 'Haute Parfumerie' || e.path.toLowerCase().includes('parfum') || e.path.toLowerCase().includes('santal') || e.path.toLowerCase().includes('ambre')).length;
   const skincareViews = recentEvents.filter((e) => e.category === 'Skincare' || e.category === 'Botanical Skincare' || e.path.toLowerCase().includes('serum') || e.path.toLowerCase().includes('balm')).length;
-  const bodyViews = recentEvents.filter((e) => e.category === 'Body & Bath' || e.path.toLowerCase().includes('body')).length;
-  const homeViews = recentEvents.filter((e) => e.category === 'Home & Candles' || e.category === 'Home & Living' || e.path.toLowerCase().includes('candle') || e.path.toLowerCase().includes('bougie')).length;
+  const homeBodyViews = recentEvents.filter((e) => e.category === 'Home & Body' || e.category === 'Home & Candles' || e.category === 'Home & Living' || e.category === 'Body & Bath' || e.path.toLowerCase().includes('home') || e.path.toLowerCase().includes('body') || e.path.toLowerCase().includes('candle')).length;
 
-  const totalCatViews = hairViews + fragranceViews + skincareViews + bodyViews + homeViews;
+  const totalCatViews = hairViews + fragranceViews + skincareViews + homeBodyViews;
 
   const categoryTraffic = [
     {
@@ -83,16 +82,10 @@ export async function GET() {
       share: totalCatViews > 0 ? `${((skincareViews / totalCatViews) * 100).toFixed(1)}%` : '0.0%',
     },
     {
-      name: 'Body & Bath',
-      slug: 'body-bath',
-      views: bodyViews,
-      share: totalCatViews > 0 ? `${((bodyViews / totalCatViews) * 100).toFixed(1)}%` : '0.0%',
-    },
-    {
-      name: 'Home & Living',
-      slug: 'home-living',
-      views: homeViews,
-      share: totalCatViews > 0 ? `${((homeViews / totalCatViews) * 100).toFixed(1)}%` : '0.0%',
+      name: 'Home & Body',
+      slug: 'home-body',
+      views: homeBodyViews,
+      share: totalCatViews > 0 ? `${((homeBodyViews / totalCatViews) * 100).toFixed(1)}%` : '0.0%',
     },
   ];
 
