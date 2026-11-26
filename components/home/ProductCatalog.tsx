@@ -13,6 +13,7 @@ import {
   normalizeCategorySlug,
   getCategoryDisplayLabel,
 } from '@/lib/utils/categoryUtils';
+import { fetchStorefrontCatalog, invalidateClientCatalogCache } from '@/lib/utils/catalogClient';
 
 interface ProductCatalogProps {
   initialCategory?: string;
@@ -81,11 +82,11 @@ export default function ProductCatalog({ initialCategory = 'all', selectedCatego
   useEffect(() => {
     let mounted = true;
 
-    async function loadProducts() {
+    async function loadProducts(force = false) {
       try {
-        const res = await fetch('/api/products?includeDrafts=false', { cache: 'no-store' });
-        const data = await res.json();
-        if (mounted && Array.isArray(data.products)) {
+        if (force) invalidateClientCatalogCache();
+        const data = await fetchStorefrontCatalog(force);
+        if (mounted && data && Array.isArray(data.products)) {
           setProducts(data.products);
         }
       } catch (err) {
@@ -95,20 +96,18 @@ export default function ProductCatalog({ initialCategory = 'all', selectedCatego
       }
     }
 
-    loadProducts();
+    loadProducts(false);
 
     const handleCatalogUpdate = () => {
-      loadProducts();
+      loadProducts(true);
     };
 
     window.addEventListener('rycarix-catalog-updated', handleCatalogUpdate);
-    window.addEventListener('focus', handleCatalogUpdate);
     window.addEventListener('storage', handleCatalogUpdate);
 
     return () => {
       mounted = false;
       window.removeEventListener('rycarix-catalog-updated', handleCatalogUpdate);
-      window.removeEventListener('focus', handleCatalogUpdate);
       window.removeEventListener('storage', handleCatalogUpdate);
     };
   }, []);
@@ -371,6 +370,8 @@ export default function ProductCatalog({ initialCategory = 'all', selectedCatego
                     <img
                       src={product.images?.[0] || '/images/perfumes/princess-reef.jpg'}
                       alt={product.name}
+                      loading="lazy"
+                      decoding="async"
                       className={`w-full h-full object-cover transition duration-500 ${
                         stockCount <= 0 && !product.isComingSoon
                           ? 'opacity-70 grayscale-[25%]'

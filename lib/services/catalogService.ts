@@ -20,11 +20,20 @@ export {
 
 let seedPromise: Promise<void> | null = null;
 
-function mapDbRecordToProduct(record: any): Product {
-  const imgs =
+function mapDbRecordToProduct(record: any, options?: { lightweight?: boolean }): Product {
+  const rawImgs =
     Array.isArray(record.images) && record.images.length > 0
       ? record.images
       : ['/images/media_1791069473262.jpg'];
+
+  const version = record.updatedAt ? new Date(record.updatedAt).getTime() : 1;
+  const imgs = options?.lightweight
+    ? rawImgs.map((img: any, idx: number) =>
+        typeof img === 'string' && img.startsWith('data:')
+          ? `/api/products/${encodeURIComponent(record.id)}/image/${idx}?v=${version}`
+          : img
+      )
+    : rawImgs;
 
   const prodName = record.name || record.title || 'Product';
 
@@ -36,9 +45,9 @@ function mapDbRecordToProduct(record: any): Product {
     subtitle: record.subtitle || undefined,
     summary: record.summary || undefined,
     description: record.description || record.summary || '',
-    ingredients: record.ingredients || undefined,
-    howToUse: record.howToUse || undefined,
-    sourcingEthics: record.sourcingEthics || undefined,
+    ingredients: options?.lightweight ? undefined : (record.ingredients || undefined),
+    howToUse: options?.lightweight ? undefined : (record.howToUse || undefined),
+    sourcingEthics: options?.lightweight ? undefined : (record.sourcingEthics || undefined),
     attributes: record.attributes || undefined,
     price: Number(record.price ?? 0),
     compareAtPrice:
@@ -184,12 +193,11 @@ export const catalogService = {
     category?: string;
     includeDrafts?: boolean;
     searchQuery?: string;
+    lightweight?: boolean;
   }): Promise<Product[]> {
     let mapped: Product[] = [];
 
     try {
-      await this.ensureSeeded();
-
       const whereClause: any = {
         status: { not: 'ARCHIVED' },
       };
@@ -197,12 +205,20 @@ export const catalogService = {
         whereClause.isLive = true;
       }
 
-      const dbRecords = await prisma.product.findMany({
+      let dbRecords = await prisma.product.findMany({
         where: whereClause,
         orderBy: { createdAt: 'desc' },
       });
 
-      mapped = dbRecords.map(mapDbRecordToProduct);
+      if (dbRecords.length === 0) {
+        await this.ensureSeeded();
+        dbRecords = await prisma.product.findMany({
+          where: whereClause,
+          orderBy: { createdAt: 'desc' },
+        });
+      }
+
+      mapped = dbRecords.map((r) => mapDbRecordToProduct(r, { lightweight: options?.lightweight }));
     } catch (err) {
       console.warn('Database fetch fallback to mock products:', err);
       mapped = getFallbackMockProducts();

@@ -48,6 +48,7 @@ export async function GET(req: NextRequest) {
     const allLiveProducts = await catalogService.getAllProducts({
       includeDrafts,
       searchQuery: search,
+      lightweight: !includeDrafts,
     });
 
     const categoryCounts = allLiveProducts.reduce((acc: Record<string, number>, p) => {
@@ -70,11 +71,15 @@ export async function GET(req: NextRequest) {
       },
       {
         status: 200,
-        headers: {
-          'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
-          Pragma: 'no-cache',
-          Expires: '0',
-        },
+        headers: includeDrafts
+          ? {
+              'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
+              Pragma: 'no-cache',
+              Expires: '0',
+            }
+          : {
+              'Cache-Control': 'public, max-age=0, s-maxage=10, stale-while-revalidate=30',
+            },
       }
     );
   } catch (error: any) {

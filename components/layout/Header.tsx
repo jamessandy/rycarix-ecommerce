@@ -23,6 +23,7 @@ import {
 import { useCartStore } from '@/lib/store/useCartStore';
 import { useWishlistStore } from '@/lib/store/useWishlistStore';
 import { useAuthStore } from '@/lib/store/useAuthStore';
+import { fetchStorefrontCatalog, invalidateClientCatalogCache } from '@/lib/utils/catalogClient';
 import { PRODUCTS } from '@/lib/data/mockData';
 
 export default function Header() {
@@ -51,9 +52,9 @@ export default function Header() {
   useEffect(() => {
     setHasMounted(true);
 
-    const syncLiveCatalog = () => {
-      fetch('/api/products?includeDrafts=false', { cache: 'no-store' })
-        .then((res) => (res.ok ? res.json() : null))
+    const syncLiveCatalog = (force = false) => {
+      if (force) invalidateClientCatalogCache();
+      fetchStorefrontCatalog(force)
         .then((data) => {
           if (data?.products && Array.isArray(data.products)) {
             setLiveProducts(data.products);
@@ -62,13 +63,14 @@ export default function Header() {
         .catch(() => {});
     };
 
-    syncLiveCatalog();
+    syncLiveCatalog(false);
 
-    window.addEventListener('rycarix-catalog-updated', syncLiveCatalog);
-    window.addEventListener('storage', syncLiveCatalog);
+    const onCatalogUpdated = () => syncLiveCatalog(true);
+    window.addEventListener('rycarix-catalog-updated', onCatalogUpdated);
+    window.addEventListener('storage', onCatalogUpdated);
     return () => {
-      window.removeEventListener('rycarix-catalog-updated', syncLiveCatalog);
-      window.removeEventListener('storage', syncLiveCatalog);
+      window.removeEventListener('rycarix-catalog-updated', onCatalogUpdated);
+      window.removeEventListener('storage', onCatalogUpdated);
     };
   }, []);
 

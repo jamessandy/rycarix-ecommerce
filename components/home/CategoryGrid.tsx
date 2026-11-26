@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { CATEGORIES } from '@/lib/data/mockData';
 import { normalizeCategorySlug } from '@/lib/utils/categoryUtils';
+import { fetchStorefrontCatalog, invalidateClientCatalogCache } from '@/lib/utils/catalogClient';
 
 interface CategoryGridProps {
   onSelectCategory?: (categoryName: string) => void;
@@ -19,9 +20,9 @@ export default function CategoryGrid({ onSelectCategory }: CategoryGridProps) {
   useEffect(() => {
     let active = true;
 
-    const loadCategoryState = () => {
-      fetch('/api/products?includeDrafts=false', { cache: 'no-store' })
-        .then((res) => (res.ok ? res.json() : null))
+    const loadCategoryState = (force = false) => {
+      if (force) invalidateClientCatalogCache();
+      fetchStorefrontCatalog(force)
         .then((data) => {
           if (!active || !data?.products || !Array.isArray(data.products)) return;
           const countMap: Record<string, number> = {};
@@ -45,17 +46,16 @@ export default function CategoryGrid({ onSelectCategory }: CategoryGridProps) {
         .catch(() => {});
     };
 
-    loadCategoryState();
+    loadCategoryState(false);
 
-    window.addEventListener('rycarix-catalog-updated', loadCategoryState);
-    window.addEventListener('focus', loadCategoryState);
-    window.addEventListener('storage', loadCategoryState);
+    const onCatalogUpdated = () => loadCategoryState(true);
+    window.addEventListener('rycarix-catalog-updated', onCatalogUpdated);
+    window.addEventListener('storage', onCatalogUpdated);
 
     return () => {
       active = false;
-      window.removeEventListener('rycarix-catalog-updated', loadCategoryState);
-      window.removeEventListener('focus', loadCategoryState);
-      window.removeEventListener('storage', loadCategoryState);
+      window.removeEventListener('rycarix-catalog-updated', onCatalogUpdated);
+      window.removeEventListener('storage', onCatalogUpdated);
     };
   }, []);
 
