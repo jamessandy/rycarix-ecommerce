@@ -383,7 +383,12 @@ export default function ProductCatalog({ initialCategory = 'all', selectedCatego
                         Coming Soon
                       </div>
                     )}
-                    {!product.isComingSoon && stockCount <= 0 && (
+                    {!product.isComingSoon && product.isPreorder && (
+                      <div className="absolute top-3 left-3 bg-indigo-950/90 text-indigo-100 backdrop-blur-xs text-[10px] font-semibold uppercase tracking-[0.2em] px-2.5 py-1 rounded-sm shadow-sm border border-indigo-400/30">
+                        Pre-Order
+                      </div>
+                    )}
+                    {!product.isComingSoon && !product.isPreorder && stockCount <= 0 && (
                       <div className="absolute top-3 left-3 bg-neutral-900/90 text-white backdrop-blur-xs text-[10px] font-semibold uppercase tracking-[0.18em] px-2.5 py-1 rounded-sm shadow-sm">
                         Out of Stock
                       </div>
@@ -398,8 +403,12 @@ export default function ProductCatalog({ initialCategory = 'all', selectedCatego
                   <div className="p-4">
                     <div className="flex items-center justify-between text-xs text-neutral-500 mb-1">
                       <span className="uppercase tracking-wider">{getCategoryDisplayLabel(product.category)}</span>
-                      <span className={stockCount <= 0 ? 'text-rose-700 font-semibold' : ''}>
-                        {stockCount > 0 ? `${stockCount} available` : 'Out of Stock'}
+                      <span className={product.isPreorder ? 'text-indigo-700 font-semibold' : stockCount <= 0 ? 'text-rose-700 font-semibold' : ''}>
+                        {product.isPreorder
+                          ? product.preorderNote || 'Pre-Order Open'
+                          : stockCount > 0
+                          ? `${stockCount} available`
+                          : 'Out of Stock'}
                       </span>
                     </div>
                     <Link href={`/products/${product.slug}`}>
@@ -428,6 +437,19 @@ export default function ProductCatalog({ initialCategory = 'all', selectedCatego
                     >
                       Coming Soon • Preview
                     </Link>
+                  ) : product.isPreorder ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        addItem(
+                          { ...product, maxStock: Math.max(stockCount, 10), isPreorder: true, preorderNote: product.preorderNote },
+                          1
+                        )
+                      }
+                      className="w-full py-2.5 bg-indigo-950 text-white text-xs font-semibold uppercase tracking-wider rounded-md hover:bg-indigo-900 transition cursor-pointer"
+                    >
+                      Pre-Order Now
+                    </button>
                   ) : (
                     <button
                       type="button"

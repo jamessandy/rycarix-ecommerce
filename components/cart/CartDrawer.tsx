@@ -109,10 +109,16 @@ export default function CartDrawer() {
                           </button>
                         </div>
                         <p className="text-xs text-ry-stone mt-0.5">{item.variantTitle}</p>
-                        {item.maxStock !== undefined && (
-                          <p className="text-[10px] text-ry-stone mt-0.5">
-                            {item.maxStock} in stock
+                        {item.isPreorder ? (
+                          <p className="text-[10px] text-indigo-700 font-semibold uppercase tracking-wider mt-0.5">
+                            Pre-Order{item.preorderNote ? ` • ${item.preorderNote}` : ''}
                           </p>
+                        ) : (
+                          item.maxStock !== undefined && (
+                            <p className="text-[10px] text-ry-stone mt-0.5">
+                              {item.maxStock} in stock
+                            </p>
+                          )
                         )}
                       </div>
 

@@ -36,6 +36,10 @@ function mapDbRecordToProduct(record: any, options?: { lightweight?: boolean }):
     : rawImgs;
 
   const prodName = record.name || record.title || 'Product';
+  const attrs =
+    record.attributes && typeof record.attributes === 'object'
+      ? (record.attributes as Record<string, any>)
+      : {};
 
   return {
     id: record.id,
@@ -60,6 +64,8 @@ function mapDbRecordToProduct(record: any, options?: { lightweight?: boolean }):
     featured: Boolean(record.featured ?? true),
     isLive: record.isLive !== undefined ? Boolean(record.isLive) : true,
     isComingSoon: Boolean(record.isComingSoon ?? false),
+    isPreorder: Boolean(attrs.isPreorder ?? false),
+    preorderNote: attrs.preorderNote ? String(attrs.preorderNote) : undefined,
     rating: Number(record.rating ?? 5.0),
     reviewsCount: Number(record.reviewsCount ?? 0),
     sku: record.sku || `RYC-${String(record.id).slice(-6).toUpperCase()}`,
@@ -279,6 +285,8 @@ export const catalogService = {
     featured?: boolean;
     isLive?: boolean;
     isComingSoon?: boolean;
+    isPreorder?: boolean;
+    preorderNote?: string;
     sku?: string;
   }): Promise<Product> {
     const cleanName = input.name.trim();
@@ -294,7 +302,7 @@ export const catalogService = {
         ? input.images.filter(Boolean)
         : ['/images/perfumes/princess-reef.jpg'];
 
-    const newProdData = {
+    const newProdData: any = {
       id: `prod_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       name: cleanName,
       title: cleanName,
@@ -311,6 +319,13 @@ export const catalogService = {
       status: 'ACTIVE' as const,
       sku: input.sku?.trim() || `RYC-${Math.random().toString(36).substring(2, 7).toUpperCase()}`,
     };
+
+    if (input.isPreorder || input.preorderNote) {
+      newProdData.attributes = {
+        isPreorder: Boolean(input.isPreorder),
+        ...(input.preorderNote?.trim() ? { preorderNote: input.preorderNote.trim() } : {}),
+      };
+    }
 
     const created = await prisma.product.create({
       data: newProdData,
@@ -331,6 +346,8 @@ export const catalogService = {
       sku: string;
       isLive: boolean;
       isComingSoon: boolean;
+      isPreorder: boolean;
+      preorderNote: string;
       featured: boolean;
     }>
   ): Promise<Product> {
@@ -353,6 +370,24 @@ export const catalogService = {
     if (updates.isLive !== undefined) dataToUpdate.isLive = Boolean(updates.isLive);
     if (updates.isComingSoon !== undefined) dataToUpdate.isComingSoon = Boolean(updates.isComingSoon);
     if (updates.featured !== undefined) dataToUpdate.featured = Boolean(updates.featured);
+
+    if (updates.isPreorder !== undefined || updates.preorderNote !== undefined) {
+      const existing = await prisma.product.findUnique({
+        where: { id },
+        select: { attributes: true },
+      });
+      const prevAttrs =
+        existing?.attributes && typeof existing.attributes === 'object'
+          ? (existing.attributes as Record<string, any>)
+          : {};
+      dataToUpdate.attributes = {
+        ...prevAttrs,
+        ...(updates.isPreorder !== undefined ? { isPreorder: Boolean(updates.isPreorder) } : {}),
+        ...(updates.preorderNote !== undefined
+          ? { preorderNote: updates.preorderNote.trim() || null }
+          : {}),
+      };
+    }
 
     const updated = await prisma.product.update({
       where: { id },

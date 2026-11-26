@@ -156,6 +156,8 @@ export async function POST(req: NextRequest) {
       featured: Boolean(body.featured ?? true),
       isLive: body.isLive !== undefined ? Boolean(body.isLive) : true,
       isComingSoon: Boolean(body.isComingSoon ?? false),
+      isPreorder: Boolean(body.isPreorder ?? false),
+      preorderNote: body.preorderNote ? String(body.preorderNote).trim() : undefined,
       sku: body.sku,
     });
 
@@ -196,6 +198,8 @@ export async function PATCH(req: NextRequest) {
       sku: body.sku !== undefined ? String(body.sku) : undefined,
       isLive: body.isLive !== undefined ? Boolean(body.isLive) : undefined,
       isComingSoon: body.isComingSoon !== undefined ? Boolean(body.isComingSoon) : undefined,
+      isPreorder: body.isPreorder !== undefined ? Boolean(body.isPreorder) : undefined,
+      preorderNote: body.preorderNote !== undefined ? String(body.preorderNote).trim() : undefined,
       featured: body.featured !== undefined ? Boolean(body.featured) : undefined,
     });
 

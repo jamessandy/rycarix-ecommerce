@@ -12,6 +12,8 @@ export interface Product {
   featured?: boolean;
   isLive?: boolean;
   isComingSoon?: boolean;
+  isPreorder?: boolean;
+  preorderNote?: string;
   rating?: number;
   reviewsCount?: number;
   sku?: string;
@@ -72,6 +74,8 @@ export interface ProductItem {
   reviewCount: number;
   isHidden?: boolean; // Admin can hide a product from the storefront
   isComingSoon?: boolean; // Product is marked Coming Soon
+  isPreorder?: boolean; // Product can be preordered by users
+  preorderNote?: string; // Optional release / dispatch estimate
   
   // Accordion details
   ingredients: string;
@@ -94,6 +98,8 @@ export interface CartItem {
   quantity: number;
   image: string;
   maxStock?: number;
+  isPreorder?: boolean;
+  preorderNote?: string;
 }
 
 export interface KlarnaInstallmentPlan {

@@ -355,6 +355,8 @@ export async function createPendingOrder(input: CreatePendingOrderInput): Promis
   }
 
   for (const { product, qty } of Array.from(requestedByProduct.values())) {
+    const isPreorder = Boolean((product.attributes as any)?.isPreorder);
+    if (isPreorder) continue;
     if (product.stock <= 0) {
       throw new StockError(`"${product.name}" is out of stock.`);
     }
@@ -587,13 +589,21 @@ export async function confirmOrderCompletion(params: {
         if (decremented.count === 0) {
           const prod = await tx.product.findUnique({
             where: { id: productId },
-            select: { name: true, stock: true },
+            select: { name: true, stock: true, attributes: true },
           });
-          throw new StockError(
-            prod
-              ? `Insufficient stock for "${prod.name}". Only ${prod.stock} remaining.`
-              : 'Product stock is no longer available.'
-          );
+          const isPreorder = Boolean((prod?.attributes as any)?.isPreorder);
+          if (isPreorder && prod) {
+            await tx.product.update({
+              where: { id: productId },
+              data: { stock: 0 },
+            });
+          } else {
+            throw new StockError(
+              prod
+                ? `Insufficient stock for "${prod.name}". Only ${prod.stock} remaining.`
+                : 'Product stock is no longer available.'
+            );
+          }
         }
       }
     }

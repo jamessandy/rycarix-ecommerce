@@ -20,6 +20,7 @@ import { useCartStore } from '@/lib/store/useCartStore';
 import { useWishlistStore } from '@/lib/store/useWishlistStore';
 import KlarnaWidget from '@/components/klarna/KlarnaWidget';
 import { getCategoryDisplayLabel } from '@/lib/utils/categoryUtils';
+import ProductReviewsSection from './ProductReviewsSection';
 
 interface ProductDetailViewProps {
   product: ProductItem | Product | any;
@@ -36,6 +37,8 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
   const sourcingEthics = product.sourcingEthics || 'Responsibly sourced botanicals and cruelty-free essences.';
   const attributes = product.attributes || {};
   const isComingSoon = Boolean(product.isComingSoon);
+  const isPreorder = Boolean(product.isPreorder ?? attributes?.isPreorder);
+  const preorderNote = product.preorderNote || attributes?.preorderNote || '';
 
   const variants =
     Array.isArray(product.variants) && product.variants.length > 0
@@ -82,6 +85,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         : selectedVariant.inventory ?? 0
     )
   );
+  const maxOrderable = isPreorder ? Math.max(effectiveInventory, 10) : effectiveInventory;
   const hasCompareAtDiscount =
     selectedVariant.compareAtPrice !== undefined &&
     selectedVariant.compareAtPrice !== null &&
@@ -212,7 +216,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
   };
 
   const handleAddToCart = () => {
-    if (effectiveInventory <= 0) return;
+    if (maxOrderable <= 0) return;
     addItem({
       id: `${product.id}-${selectedVariant.id}`,
       productId: product.id,
@@ -221,9 +225,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
       variantTitle: selectedVariant.title,
       sku: selectedVariant.sku,
       price: selectedVariant.price,
-      quantity: Math.min(quantity, effectiveInventory),
-      maxStock: effectiveInventory,
+      quantity: Math.min(quantity, maxOrderable),
+      maxStock: maxOrderable,
       image: activeImage.url,
+      isPreorder,
+      preorderNote: preorderNote || undefined,
     });
 
     setIsAdded(true);
@@ -361,7 +367,11 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
 
               {/* Formulation Hallmark Badge */}
               <div className="absolute top-4 left-4 bg-ry-pearl/80 backdrop-blur-sm px-2.5 py-1 text-[9px] uppercase tracking-editorial text-ry-stone border border-ry-ash/40">
-                {isComingSoon ? 'Coming Soon • Preview' : attributes.badge || getCategoryDisplayLabel(category)}
+                {isComingSoon
+                  ? 'Coming Soon • Preview'
+                  : isPreorder
+                  ? 'Pre-Order Edition'
+                  : attributes.badge || getCategoryDisplayLabel(category)}
               </div>
             </div>
           </div>
@@ -424,6 +434,8 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 className={`text-[10px] tracking-editorial uppercase px-2 py-0.5 font-sans ml-auto ${
                   isComingSoon
                     ? 'bg-amber-100 text-amber-900 font-semibold'
+                    : isPreorder
+                    ? 'bg-indigo-100 text-indigo-900 font-semibold'
                     : effectiveInventory > 0
                     ? 'bg-ry-oatmeal text-ry-charcoal'
                     : 'bg-rose-100 text-rose-800 font-semibold'
@@ -431,6 +443,8 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
               >
                 {isComingSoon
                   ? 'Releasing Soon'
+                  : isPreorder
+                  ? `Pre-Order${preorderNote ? ` • ${preorderNote}` : ''}`
                   : effectiveInventory > 0
                   ? `In Stock (${effectiveInventory} Remaining)`
                   : 'Out of Stock'}
@@ -582,12 +596,12 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                   -
                 </button>
                 <span className="w-8 text-center text-xs font-mono font-medium">
-                  {effectiveInventory > 0 ? quantity : 0}
+                  {maxOrderable > 0 ? quantity : 0}
                 </span>
                 <button
                   type="button"
-                  disabled={effectiveInventory <= 0 || quantity >= effectiveInventory}
-                  onClick={() => setQuantity(Math.min(effectiveInventory, quantity + 1))}
+                  disabled={maxOrderable <= 0 || quantity >= maxOrderable}
+                  onClick={() => setQuantity(Math.min(maxOrderable, quantity + 1))}
                   className="px-3 py-3 text-ry-stone hover:text-ry-onyx transition-colors text-sm cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
                   aria-label="Increase quantity"
                 >
@@ -595,7 +609,7 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 </button>
               </div>
 
-              {/* Add to Cart Button */}
+              {/* Add to Cart / Pre-Order Button */}
               {isComingSoon ? (
                 <button
                   type="button"
@@ -609,19 +623,25 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={isAdded || effectiveInventory <= 0}
-                  className="flex-1 py-3.5 px-6 bg-ry-burgundy text-ry-white text-xs uppercase tracking-editorial font-medium hover:bg-ry-burgundyLight active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-luxury group cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={isAdded || maxOrderable <= 0}
+                  className={`flex-1 py-3.5 px-6 text-ry-white text-xs uppercase tracking-editorial font-medium active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-luxury group cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                    isPreorder
+                      ? 'bg-indigo-950 hover:bg-indigo-900'
+                      : 'bg-ry-burgundy hover:bg-ry-burgundyLight'
+                  }`}
                 >
                   {isAdded ? (
                     <>
                       <Check className="w-4 h-4 text-emerald-400" />
-                      <span>Added to Cart</span>
+                      <span>{isPreorder ? 'Pre-Order Added' : 'Added to Cart'}</span>
                     </>
                   ) : (
                     <>
                       <Droplet className="w-4 h-4 group-hover:scale-110 transition-transform" />
                       <span>
-                        {effectiveInventory > 0
+                        {isPreorder
+                          ? `Pre-Order Now • £${(Number(selectedVariant.price) * quantity).toFixed(2)}`
+                          : maxOrderable > 0
                           ? `Add to Cart • £${(Number(selectedVariant.price) * quantity).toFixed(2)}`
                           : 'Out of Stock'}
                       </span>
@@ -766,6 +786,13 @@ export default function ProductDetailView({ product }: ProductDetailViewProps) {
         </div>
 
       </div>
+
+      <ProductReviewsSection
+        productId={product.id}
+        productTitle={title}
+        initialRating={Number(product.rating ?? 5.0)}
+        initialCount={Number(product.reviewsCount ?? product.reviewCount ?? 0)}
+      />
     </div>
   );
 }

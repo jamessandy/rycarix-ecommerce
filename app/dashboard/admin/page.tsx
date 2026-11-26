@@ -24,6 +24,7 @@ import {
   EyeOff,
   Pencil,
   Clock,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { AdminTrackingForm } from '@/components/admin/AdminTrackingForm';
@@ -88,6 +89,8 @@ export default function AdminDashboardPage() {
   const [featured, setFeatured] = useState(true);
   const [isLive, setIsLive] = useState(true);
   const [isComingSoon, setIsComingSoon] = useState(false);
+  const [isPreorder, setIsPreorder] = useState(false);
+  const [preorderNote, setPreorderNote] = useState('');
   const [images, setImages] = useState<string[]>([]);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [urlInput, setUrlInput] = useState('');
@@ -188,6 +191,8 @@ export default function AdminDashboardPage() {
     setFeatured(Boolean(prod.featured ?? true));
     setIsLive(prod.isLive !== false);
     setIsComingSoon(Boolean(prod.isComingSoon));
+    setIsPreorder(Boolean(prod.isPreorder));
+    setPreorderNote(prod.preorderNote || '');
     setImages(Array.isArray(prod.images) ? prod.images : []);
     setStatusMessage(null);
     if (typeof window !== 'undefined') {
@@ -207,6 +212,8 @@ export default function AdminDashboardPage() {
     setFeatured(true);
     setIsLive(true);
     setIsComingSoon(false);
+    setIsPreorder(false);
+    setPreorderNote('');
     setImages([]);
     setStatusMessage(null);
   };
@@ -239,6 +246,8 @@ export default function AdminDashboardPage() {
         featured,
         isLive,
         isComingSoon,
+        isPreorder,
+        preorderNote: preorderNote.trim(),
       };
 
       let res: Response;
@@ -301,13 +310,37 @@ export default function AdminDashboardPage() {
       const res = await fetch('/api/products', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: product.id, isComingSoon: nextState }),
+        body: JSON.stringify({
+          id: product.id,
+          isComingSoon: nextState,
+          ...(nextState ? { isPreorder: false } : {}),
+        }),
       });
       if (res.ok) {
         await fetchSharedDatabaseCatalog();
       }
     } catch (err) {
       console.error('Failed to toggle coming soon status:', err);
+    }
+  };
+
+  const handleTogglePreorder = async (product: Product & { isPreorder?: boolean }) => {
+    const nextState = !Boolean(product.isPreorder);
+    try {
+      const res = await fetch('/api/products', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: product.id,
+          isPreorder: nextState,
+          ...(nextState ? { isComingSoon: false } : {}),
+        }),
+      });
+      if (res.ok) {
+        await fetchSharedDatabaseCatalog();
+      }
+    } catch (err) {
+      console.error('Failed to toggle pre-order status:', err);
     }
   };
 
@@ -701,7 +734,10 @@ export default function AdminDashboardPage() {
                     <input
                       type="checkbox"
                       checked={isComingSoon}
-                      onChange={(e) => setIsComingSoon(e.target.checked)}
+                      onChange={(e) => {
+                        setIsComingSoon(e.target.checked);
+                        if (e.target.checked) setIsPreorder(false);
+                      }}
                       className="h-4 w-4 rounded border-amber-300 text-amber-600 focus:ring-amber-500"
                     />
                     <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -709,6 +745,34 @@ export default function AdminDashboardPage() {
                   </label>
                   <p className="text-[11px] text-amber-800 mt-1 pl-5">
                     Displays luxury "Coming Soon" badge across catalog cards & disables direct cart checkout with an early access preview.
+                  </p>
+                </div>
+
+                <div className="p-3 bg-indigo-50/80 border border-indigo-200 rounded-lg space-y-2">
+                  <label className="flex items-center gap-2 text-xs text-indigo-950 font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isPreorder}
+                      onChange={(e) => {
+                        setIsPreorder(e.target.checked);
+                        if (e.target.checked) setIsComingSoon(false);
+                      }}
+                      className="h-4 w-4 rounded border-indigo-300 text-indigo-700 focus:ring-indigo-500"
+                    />
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                    <span>Enable Pre-Order (Users can order before restock/launch)</span>
+                  </label>
+                  {isPreorder && (
+                    <input
+                      type="text"
+                      value={preorderNote}
+                      onChange={(e) => setPreorderNote(e.target.value)}
+                      placeholder="Estimated dispatch note (e.g., Ships Dec 15, 2026)"
+                      className="w-full px-3 py-2 bg-white border border-indigo-200 rounded text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    />
+                  )}
+                  <p className="text-[11px] text-indigo-800 pl-5">
+                    Shows a "PRE-ORDER" badge and allows customers to place paid pre-orders even if current stock is 0.
                   </p>
                 </div>
               </div>
@@ -835,6 +899,18 @@ export default function AdminDashboardPage() {
                               title="Toggle Coming Soon status"
                             >
                               {product.isComingSoon ? '⏳ Coming Soon' : '+ Coming Soon'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleTogglePreorder(product)}
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-medium tracking-wide cursor-pointer transition ${
+                                (product as any).isPreorder
+                                  ? 'bg-indigo-100 text-indigo-900 border border-indigo-300 font-semibold'
+                                  : 'bg-neutral-100 text-neutral-500 hover:bg-neutral-200'
+                              }`}
+                              title="Toggle Pre-Order status"
+                            >
+                              {(product as any).isPreorder ? 'PRE-ORDER' : '+ Pre-Order'}
                             </button>
                           </div>
                         </td>
